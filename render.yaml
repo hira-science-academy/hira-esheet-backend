@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hira-esheet-maker
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: BEHIND_PROXY
+        value: "1"
+      - key: ESHEET_ALLOWED_ORIGIN   # set to https://hiraacademy.com.pk if the page is hosted elsewhere
+        value: "*"
