@@ -41,25 +41,25 @@ a{color:var(--link)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1180px;margin:auto;padding:0 18px 40px}
 .crumbs{font-size:14px;margin:14px 0}
-h1{font:800 clamp(26px,4vw,38px)/1.15 Inter,sans-serif;color:var(--head);margin:6px 0 8px}
+h1{font:800 clamp(26px,4vw,38px)/1.15 Poppins,sans-serif;color:var(--head);margin:6px 0 8px}
 .lead{max-width:70ch;color:var(--soft);margin:0 0 20px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(18,48,107,.06)}
-.card h2{font:800 18px Inter,sans-serif;color:var(--head);margin:0 0 12px}
-label.fl{display:block;font:700 14px Inter,sans-serif;margin:14px 0 5px}
+.card h2{font:800 18px Poppins,sans-serif;color:var(--head);margin:0 0 12px}
+label.fl{display:block;font:700 14px Poppins,sans-serif;margin:14px 0 5px}
 label.fl small{font-weight:500;color:#5b6678}
-input[type=text],input[type=tel],textarea{width:100%;font:16px inherit;font-family:inherit;padding:11px 12px;border:1px solid #aab4c8;border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=tel],textarea{width:100%;font-size:16px;font-family:inherit;padding:11px 12px;border:1px solid #aab4c8;border-radius:10px;background:#fff;color:var(--ink)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row2{grid-template-columns:1fr}}
 .file{display:flex;gap:12px;align-items:center;border:1.5px dashed #94a3b8;border-radius:12px;padding:10px;background:#f8fafc}
 .file .lt{width:56px;height:56px;border-radius:8px;background:repeating-conic-gradient(#e7eaf1 0 25%,#fff 0 50%) 0 0/12px 12px;display:grid;place-items:center;overflow:hidden;flex:none}
 .file .lt img{max-width:100%;max-height:100%}
 .file small{display:block;color:#5b6678}
 .themes{display:flex;flex-wrap:wrap;gap:8px}
-.themes button{display:flex;align-items:center;gap:8px;border:1px solid #aab4c8;background:#fff;border-radius:999px;padding:7px 12px 7px 8px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.themes button{display:flex;align-items:center;gap:8px;border:1px solid #aab4c8;background:#fff;border-radius:999px;padding:7px 12px 7px 8px;font:600 13px Poppins,sans-serif;cursor:pointer;color:var(--ink)}
 .themes button i{width:20px;height:20px;border-radius:50%;background:conic-gradient(var(--a) 0 50%,var(--b) 0)}
 .themes button[aria-pressed=true]{border-color:var(--head);box-shadow:inset 0 0 0 2px var(--head)}
-.btn{font:700 15px Inter,sans-serif;border-radius:11px;padding:12px 16px;border:1.5px solid var(--head);background:#fff;color:var(--head);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn{font:700 15px Poppins,sans-serif;border-radius:11px;padding:12px 16px;border:1.5px solid var(--head);background:#fff;color:var(--head);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
 .btn.pri{background:var(--head);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -72,7 +72,7 @@ input[type=text],input[type=tel],textarea{width:100%;font:16px inherit;font-fami
 .pvbox{background:#e9edf6;border-radius:10px;padding:10px;text-align:center;min-height:300px}
 .pvbox img{max-width:100%;height:auto;box-shadow:0 2px 10px rgba(0,0,0,.2);background:#fff;transition:opacity .2s}
 .pvbox.wait img{opacity:.5}
-.pn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font:600 14px Inter,sans-serif}
+.pn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font:600 14px Poppins,sans-serif}
 .pn select{padding:7px;border-radius:8px;border:1px solid #aab4c8;font:inherit}
 .modal{position:fixed;inset:0;background:rgba(10,20,40,.75);display:none;z-index:50;padding:14px}
 .modal.on{display:flex;flex-direction:column}
@@ -99,6 +99,15 @@ h1,h2{font-family:"Montserrat","Poppins",sans-serif}
 .eh-hero a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .eh-hero nav a{color:#fde68a;text-decoration:none}
 .eh-hero nav a:hover{text-decoration:underline}
+
+.card h2{font-family:"Montserrat","Poppins",sans-serif;letter-spacing:-.01em}
+label.fl,.themes button,.pn,.msg{font-family:"Poppins",sans-serif}
+textarea{padding-top:11px;line-height:1.5}
+.eh-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.18);border:1px solid rgba(252,211,77,.55);color:#fde68a;border-radius:999px;padding:5px 14px;font:600 12px "Poppins",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.eh-title{font-family:"Montserrat","Poppins",sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.eh-title .gold{background:linear-gradient(90deg,#fde68a 0%,#fbbf24 50%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;padding:0 .08em}
+.eh-title .sub{display:block;font-size:.34em;font-weight:600;letter-spacing:.02em;color:#fecdd3;margin-top:.5em;text-shadow:none}
+.eh-rule{display:block;width:96px;height:5px;border-radius:99px;background:linear-gradient(90deg,#fcd34d,#f59e0b);margin-top:18px}
 </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -146,8 +155,10 @@ h1,h2{font-family:"Montserrat","Poppins",sans-serif}
  <div class="absolute inset-0 pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 40px 40px;"></div>
  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12 lg:pb-16 relative z-10">
   <nav aria-label="Breadcrumb" class="text-sm text-rose-200"><a class="hover:underline" href="https://hiraacademy.com.pk/">Home</a> › <a class="hover:underline" href="https://hiraacademy.com.pk/index.html#tools">Tools &amp; Calculators</a> › E-Sheet Maker 2027</nav>
-  <h1 id="page-title" class="font-display font-extrabold text-3xl md:text-4xl lg:text-5xl leading-tight mt-6 max-w-4xl">E-Sheet Maker 2027</h1>
-  <p class="text-lg text-rose-100 mt-5 max-w-3xl">Create and download a complete <strong>34-page practice E-Sheet PDF</strong> with your institute's name, logo, address and phone number on every page. Choose a colour theme, check the live preview, then download or print. New to OSM? Read <a class="underline font-semibold" href="https://hiraacademy.com.pk/how-to-fill-e-sheet-punjab-board-exams/">how to fill the E-Sheet</a> and the <a class="underline font-semibold" href="https://hiraacademy.com.pk/osm-system-punjab-boards-2027/">OSM System 2027 guide</a>.</p>
+  <p class="mt-6"><span class="eh-badge">📝 Free tool for institutes</span></p>
+  <h1 id="page-title" class="eh-title text-4xl md:text-5xl lg:text-6xl mt-4 max-w-4xl">E-Sheet Maker <span class="gold">2027</span></h1>
+  <span class="eh-rule" aria-hidden="true"></span>
+  <p class="text-lg text-rose-100 mt-6 max-w-3xl">Create and download a complete <strong>34-page practice E-Sheet PDF</strong> with your institute's name, logo, address and phone number on every page. Choose a colour theme, check the live preview, then download or print. New to OSM? Read <a class="underline font-semibold" href="https://hiraacademy.com.pk/how-to-fill-e-sheet-punjab-board-exams/">how to fill the E-Sheet</a> and the <a class="underline font-semibold" href="https://hiraacademy.com.pk/osm-system-punjab-boards-2027/">OSM System 2027 guide</a>.</p>
  </div>
  <div class="absolute bottom-0 left-0 right-0 h-1" style="background: linear-gradient(90deg, #f59e0b 0%, #fcd34d 50%, #f59e0b 100%);" aria-hidden="true"></div>
 </section>
@@ -158,7 +169,7 @@ h1,h2{font-family:"Montserrat","Poppins",sans-serif}
 <form class="card" id="f" novalidate autocomplete="on">
 <h2 id="detailsH" tabindex="-1">1. Institute details</h2>
 <label class="fl" for="name">Institute name <small>(required)</small></label>
-<input type="text" id="name" maxlength="90" required placeholder="e.g. City Science Academy" autocomplete="organization" aria-describedby="msg">
+<input type="text" id="name" maxlength="90" required placeholder="e.g. Hira Science Academy" autocomplete="organization" aria-describedby="msg">
 <label class="fl" for="addr">Institute address <small>(optional)</small></label>
 <textarea id="addr" rows="2" maxlength="160" placeholder="e.g. Main Road, Daska"></textarea>
 <div class="row2"><div><label class="fl" for="p1">Phone number <small>(optional)</small></label><input type="tel" id="p1" maxlength="30" inputmode="tel" placeholder="0300-1234567"></div>
