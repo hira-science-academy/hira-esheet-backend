@@ -1,7 +1,7 @@
 """Hira Science Academy – E-Sheet Maker 2027 backend (Flask).
 Endpoints: POST /api/esheet/logo | /preview | /make ; GET /health. No third-party services are called."""
-import io, os, re, time, threading, subprocess, tempfile, base64
-from collections import defaultdict, deque
+import io, os, re, time, threading, subprocess, tempfile, base64, hashlib
+from collections import defaultdict, deque, OrderedDict
 from flask import Flask, request, jsonify, Response, send_from_directory
 from PIL import Image, ImageDraw, ImageOps
 import pypdf
@@ -42,9 +42,11 @@ def limited(bucket, limit, window):
 
 @app.after_request
 def headers(r):
-    origin = os.environ.get("ESHEET_ALLOWED_ORIGIN")
-    if origin and request.path.startswith("/api/"):          # only needed if the page is on another domain
-        r.headers["Access-Control-Allow-Origin"] = origin
+    allowed = [o.strip() for o in os.environ.get("ESHEET_ALLOWED_ORIGIN", "").split(",") if o.strip()]
+    req_origin = request.headers.get("Origin", "")
+    if allowed and request.path.startswith("/api/") and ("*" in allowed or req_origin in allowed):
+        r.headers["Access-Control-Allow-Origin"] = req_origin if req_origin in allowed else "*"
+        r.headers["Vary"] = "Origin"
         r.headers["Access-Control-Expose-Headers"] = "X-Pages, X-Filename"
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["Referrer-Policy"] = "same-origin"
@@ -178,9 +180,13 @@ def api_make():
         "Access-Control-Expose-Headers": "X-Pages, X-Filename"})
 
 
+_PREVIEW_CACHE = OrderedDict()
+_PREVIEW_MAX = 64
+
+
 @app.post("/api/esheet/preview")
 def api_preview():
-    """Real render (same code as the PDF) of one page as PNG."""
+    """Real render (same code as the PDF) of ONE page as PNG. Only that page is drawn, and results are cached."""
     if limited("any", RATE_LIMIT_ANY, 60):
         return err("Too many requests. Please wait a minute.", 429)
     try:
@@ -191,14 +197,18 @@ def api_preview():
             raise ValueError("Page must be between 1 and %d." % TOTAL_PAGES)
     except ValueError as e:
         return err(str(e))
+    key = hashlib.sha1(repr((name, address, phones, theme, page, logo)).encode()).hexdigest()
+    hit = _PREVIEW_CACHE.get(key)
+    if hit:
+        _PREVIEW_CACHE.move_to_end(key)
+        return Response(hit, mimetype="image/png", headers={"X-Cache": "hit"})
     if not _gen_slots.acquire(timeout=5):
         return err("The server is busy.", 503)
     try:
-        pdf, _ = make_checked_pdf(name, address, phones, logo, theme)
+        pdf = build_pdf(name, address, phones, logo, theme, only_page=page)
         with tempfile.TemporaryDirectory() as d:
             src = os.path.join(d, "s.pdf"); open(src, "wb").write(pdf)
-            subprocess.run(["pdftoppm", "-r", "72", "-png", "-singlefile", "-f", str(page), "-l", str(page), src, os.path.join(d, "o")],
-                           check=True, timeout=20)
+            subprocess.run(["pdftoppm", "-r", "72", "-png", "-singlefile", src, os.path.join(d, "o")], check=True, timeout=30)
             png = open(os.path.join(d, "o.png"), "rb").read()
     except FileNotFoundError:
         return err("Preview renderer not installed (poppler-utils).", 501)
@@ -207,6 +217,9 @@ def api_preview():
         return err("Preview failed.", 500)
     finally:
         _gen_slots.release()
+    _PREVIEW_CACHE[key] = png
+    while len(_PREVIEW_CACHE) > _PREVIEW_MAX:
+        _PREVIEW_CACHE.popitem(last=False)
     return Response(png, mimetype="image/png")
 
 

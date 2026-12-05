@@ -29,7 +29,7 @@ THEMES = {  # id: (label, main, accent)
     "blue": ("Royal Blue & Sky", "#0d47a1", "#0288d1"),
     "purple": ("Purple & Pink", "#4a148c", "#ad1457"),
     "charcoal": ("Charcoal & Red", "#222831", "#d32f2f"),
-    "hira": ("Hira Navy & Gold", "#12306b", "#d99a00"),
+    "hira": ("Hira Maroon & Gold", "#831843", "#d97706"),
     "bw": ("Black & White", "#000000", "#4d4d4d"),
 }
 
@@ -352,8 +352,10 @@ class Sheet:
         self.txt(82, 1198, "DISCLAIMER: INSTITUTE SHALL NOT BE RESPONSIBLE", "Helvetica", 7.2)
         self.txt(82, 1211, "IF THE MENTIONED INSTRUCTIONS ARE NOT FOLLOWED.", "Helvetica", 7.2)
 
-    def build(self):
+    def build(self, only=None):
         for n, (kind, arg) in enumerate(PAGE_MAP, 1):
+            if only and n != only:
+                continue          # live preview draws a single page
             self.dx = EVEN_SHIFT if n % 2 == 0 else 0
             self.furniture(n)
             if kind in ("short", "long", "rough"):
@@ -369,5 +371,5 @@ class Sheet:
         return self.buf.getvalue()
 
 
-def build_pdf(name, address="", phones=(), logo_png=None, theme="navy"):
-    return Sheet(name, address, list(phones), logo_png, theme).build()
+def build_pdf(name, address="", phones=(), logo_png=None, theme="navy", only_page=None):
+    return Sheet(name, address, list(phones), logo_png, theme).build(only_page)

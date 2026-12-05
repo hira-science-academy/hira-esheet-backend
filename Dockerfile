@@ -7,4 +7,4 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 ENV BEHIND_PROXY=1 PORT=10000
-CMD gunicorn -w 2 -b 0.0.0.0:${PORT} --timeout 90 app:app
+CMD gunicorn -w 1 --threads 4 -b 0.0.0.0:${PORT} --timeout 90 app:app
