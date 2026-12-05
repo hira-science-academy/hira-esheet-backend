@@ -76,3 +76,12 @@ def test_preview_png():
 def test_no_third_party_dependency():
     src = open(os.path.join(os.path.dirname(__file__), "..", "static", "index.html")).read() + open(A.__file__).read()
     assert "waqasnawaz" not in src.lower() and "Waqas Nawaz" not in src
+
+def test_urdu_artwork_and_paper_code():
+    r = post(client(), "/api/esheet/make", {"name": "Hira Academy"})
+    rd = pypdf.PdfReader(io.BytesIO(r.data))
+    names = lambda i: [im.name for im in rd.pages[i].images]
+    assert len(rd.pages[0].images) >= 2      # Urdu heading + instruction block (original Nastaliq artwork)
+    assert len(rd.pages[2].images) >= 1      # Urdu header line on inner pages
+    assert len(rd.pages[33].images) >= 4     # MCQ page Urdu labels
+    assert len(rd.pages[1].images) == 0      # NOT-FOR-USE page has no Urdu

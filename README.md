@@ -8,7 +8,7 @@ Original 34-page practice E-Sheet generator. Python/Flask + ReportLab + Pillow. 
 - `tests/test_esheet.py` – automated checks (`python -m pytest tests`)
 
 ## Requirements
-Python 3.10+, `pip install -r requirements.txt`, system packages `poppler-utils` (live preview), `fonts-dejavu-core` and `fonts-freefont-ttf` (Urdu instructions; override paths with `ESHEET_URDU_FONT` / `ESHEET_URDU_FONT_BOLD`). Pillow must have RAQM (libraqm) for Urdu shaping.
+Python 3.10+, `pip install -r requirements.txt`, system packages `poppler-utils` (live preview), `fonts-dejavu-core` (footer text). The Urdu is Nastaliq artwork in `assets/urdu_*.png` (placement in `assets/urdu_boxes.json`), so no Urdu font or libraqm is needed. Keep the `assets/` folder next to `esheet_pdf.py`.
 
 ## Deploy at https://hiraacademy.com.pk/e-sheet-maker/
 1. Upload the folder to a VPS you control (e.g. `/var/www/esheet`), then `pip install -r requirements.txt`.
@@ -26,7 +26,7 @@ Rate limits are in memory per worker; use Cloudflare rules or Redis for strict m
 
 ## Page map (same structure as the BISE Lahore OSM answer book)
 1 Title page · 2 Not-for-use back · 3-16 Short questions Q.2(i)-Q.4(ix), two per page · 17-31 Long questions Q.5-Q.9, 3 pages each · 32 Rough work · 33 Not-for-use back · 34 MCQ response (24) + award sheet.
-Odd/even pages are offset like the board sheet (duplex). QR/barcodes are generated per page and say PRACTICE; no board logo or board name is used.
+Title page Paper Code has 4 digit columns, as on the board sheet. Odd/even pages are offset like the board sheet (duplex). QR/barcodes are generated per page and say PRACTICE; no board logo or board name is used.
 
 ## Deploy from GitHub (free, with working preview)
 GitHub Pages cannot run this app (it is Python). Push the repo to GitHub, then on https://render.com: New > Blueprint (or Web Service) > pick the repo > it reads `render.yaml`/`Dockerfile`. Open `https://<name>.onrender.com/e-sheet-maker/`.

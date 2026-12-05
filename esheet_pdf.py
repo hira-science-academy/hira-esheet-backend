@@ -3,6 +3,7 @@
 MCQ response + award sheet), with the institute's name and logo in place of the board's.
 All artwork is drawn here; no board logo or board text is included."""
 import io
+import os
 from functools import lru_cache
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import HexColor, Color, white, black
@@ -36,11 +37,6 @@ _F = "/usr/share/fonts/truetype/dejavu/"
 pdfmetrics.registerFont(TTFont("DV", _F + "DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DVB", _F + "DejaVuSans-Bold.ttf"))
 
-import os
-_FF = "/usr/share/fonts/truetype/freefont/"
-URDU_REG = os.environ.get("ESHEET_URDU_FONT", _FF + "FreeSerif.ttf")        # apt: fonts-freefont-ttf
-URDU_BOLD = os.environ.get("ESHEET_URDU_FONT_BOLD", _FF + "FreeSerifBold.ttf")
-
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"]
 SHORT_PARTS = [(q, r) for q in (2, 3, 4) for r in ROMAN]          # 27 parts, two per page -> pages 3-16
 PAGE_MAP = ([("title", None), ("blank", None)]
@@ -49,48 +45,19 @@ PAGE_MAP = ([("title", None), ("blank", None)]
             + [("rough", None), ("blank", None), ("mcq", None)])
 assert len(PAGE_MAP) == TOTAL_PAGES
 
-# ---------- Urdu (shaped with PIL/raqm, drawn as an image) ----------
-U = {
-    "hidayat": "ہدایات",
-    "i1": "امیدوار کو صرف نیلے یا کالے بال پوائنٹ / مارکر کے استعمال کی اجازت ہے۔",
-    "i2": "اس بات کا خاص خیال رکھیں کہ دائرہ مکمل پُر ہو اور سیاہی دائرے سے باہر نہ نکلے۔",
-    "i3": "مثال: (۱) صحیح (۲) غلط (۳) غلط",
-    "i4": "کاغذ کو موڑنا، سٹیپل کرنا یا کاٹنا منع ہے۔",
-    "i5": "دائروں کے اوپر دی گئی مخصوص جگہ پر Roll No. اور Paper Code لکھیے اور نیچے دیے گئے دائروں کو اس طرح پُر کریں کہ ہر خانے میں ایک ہندسہ آئے۔",
-    "note": "نوٹ:",
-    "n1": "ایک سے زیادہ دائروں کو پُر کرنے یا کاٹ کر پُر کرنے کی صورت میں مذکورہ جواب / رول نمبر / پیپر کوڈ غلط تصور ہو گا جس کی تمام ذمہ داری طالب علم پر ہوگی۔",
-    "hdr": "جس سوال کا جواب دینا مطلوب ہے اس کی دی گئی جگہ پر جواب بیرونی نشانات اور سطور کے اندر محدود رکھیں۔",
-    "student": "(امیدوار خود پُر کرے)",
-    "examiner": "(صرف ممتحن پُر کرے)",
-    "official": "(برائے سرکاری استعمال، مارکنگ سنٹر)",
-    "mcqnote": "1. ایک سے زیادہ دائروں کو پُر کرنے یا کاٹ کر پُر کرنے کی صورت میں مذکورہ جواب غلط تصور ہو گا۔",
-}
-_RS = 6  # render scale (px per pt)
+# ---------- Urdu: Nastaliq artwork, identical to the board sheet ----------
+# The original sheet draws its Urdu in Nastaliq script. System fonts cannot reproduce that look, so the Urdu
+# lines are shipped as transparent PNG artwork (assets/urdu_*.png). Boxes are in the 920-px reference frame.
+import json
+_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+with open(os.path.join(_ASSETS, "urdu_boxes.json")) as _f:
+    URDU_BOXES = json.load(_f)
 
 
-@lru_cache(maxsize=256)
-def urdu_png(text, size_pt, bold, width_pt):
-    """Wrap + shape right-to-left text; return (png_bytes, w_pt, h_pt)."""
-    f = ImageFont.truetype(URDU_BOLD if bold else URDU_REG, int(size_pt * _RS),
-                           layout_engine=ImageFont.Layout.RAQM)
-    maxw = width_pt * _RS
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        t = (cur + " " + w).strip()
-        if f.getlength(t, direction="rtl", language="ur") <= maxw or not cur:
-            cur = t
-        else:
-            lines.append(cur); cur = w
-    if cur:
-        lines.append(cur)
-    lh = int(size_pt * _RS * 1.75)
-    im = Image.new("RGBA", (int(maxw), lh * len(lines) + 4), (255, 255, 255, 0))
-    d = ImageDraw.Draw(im)
-    for i, ln in enumerate(lines):
-        wd = f.getlength(ln, direction="rtl", language="ur")
-        d.text((maxw - wd, i * lh + lh * 0.12), ln, font=f, fill=(0, 0, 0, 255), direction="rtl", language="ur")
-    b = io.BytesIO(); im.save(b, "PNG")
-    return b.getvalue(), width_pt, im.height / _RS
+@lru_cache(maxsize=None)
+def _urdu_img(name):
+    with open(os.path.join(_ASSETS, "urdu_%s.png" % name), "rb") as f:
+        return ImageReader(io.BytesIO(f.read()))
 
 
 def _wrap(text, font, size, width, max_lines):
@@ -174,10 +141,9 @@ class Sheet:
             c.setFillColor(self.pale); c.setFont("Helvetica", r * S * 1.25)
             c.drawCentredString(self.X(cx), self.Y(cy) - r * S * 0.42, str(label))
 
-    def urdu(self, key_or_text, right_px, top_px, size_pt, width_pt, bold=False, text=None):
-        png, w, h = urdu_png(text or U[key_or_text], size_pt, bold, round(width_pt, 1))
-        self.c.drawImage(ImageReader(io.BytesIO(png)), self.X(right_px) - w, self.Y(top_px) - h, w, h, mask="auto")
-        return h
+    def urdu(self, name):
+        x0, y0, x1, y1 = URDU_BOXES[name]
+        self.c.drawImage(_urdu_img(name), self.X(x0), self.Y(y1), (x1 - x0) * S, (y1 - y0) * S, mask="auto")
 
     # ---- furniture on every page ----
     def furniture(self, n):
@@ -204,7 +170,7 @@ class Sheet:
         c.drawCentredString(self.X(479), 17, foot)
 
     def urdu_header(self):
-        self.urdu("hdr", 668, 143, 7.2, 345)
+        self.urdu("hdr")
 
     # ---- pages ----
     def p_title(self):
@@ -242,7 +208,7 @@ class Sheet:
             c.setStrokeColor(m); c.setLineWidth(0.8); c.circle(self.X(634), self.Y(yy), 6.2 * S, stroke=1, fill=0)
             self.txt(634, yy + 2.6, lt, "Helvetica-Bold", 6, black, "c")
         # roll no / paper code
-        for (x0, x1, n, ttl) in ((331, 452, 6, "Roll No."), (471, 553, 3, "Paper Code")):
+        for (x0, x1, n, ttl) in ((331, 452, 6, "Roll No."), (471, 553, 4, "Paper Code")):
             self.rect(x0, 459, x1, 477, 0.9, m); self.txt((x0 + x1) / 2, 473, ttl, "Helvetica", 9, black, "c")
             self.rect(x0, 477, x1, 700, 0.9, m)
             cw = (x1 - x0) / n
@@ -250,17 +216,8 @@ class Sheet:
                 self.rect(x0 + i * cw, 477, x0 + (i + 1) * cw, 503, 0.8, m)
                 for d in range(10):
                     self.bubble(x0 + cw * (i + 0.5), 519 + d * 18.6, d)
-        # Urdu instructions
-        right = 843
-        self.urdu(None, right, 418, 9, 250, True, text=U["hidayat"])
-        y = 440
-        for k in ("i1", "i2", "i3", "i4", "i5"):
-            h = self.urdu(k, right - 12 / S * 0.9, y, 7.4, 158)
-            c.setFillColor(black); c.circle(self.X(right) - 3, self.Y(y) - 5.5, 1.6, stroke=0, fill=1)
-            y += h / S + 3
-        h = self.urdu("note", right, y + 2, 8, 80, True); y += h / S + 4
-        h = self.urdu("n1", right - 12 / S * 0.9, y, 7.4, 158)
-        c.circle(self.X(right) - 3, self.Y(y) - 5.5, 1.6, stroke=0, fill=1)
+        # Urdu instructions (original artwork)
+        self.urdu("p1_head"); self.urdu("p1_body")
         # left column
         for (a1, b1) in ((480, 518), (518, 620), (620, 700), (700, 780), (780, 858), (858, 943), (943, 988), (988, 1058)):
             self.rect(130, a1, 242, b1, 1.0, m)
@@ -340,7 +297,7 @@ class Sheet:
         self.dx = 0   # coordinates below were measured on the even-page frame
         self.txt(86, 185, "MCQs RESPONSE PART", "Helvetica-Bold", 11.5, black)
         self.txt(337, 183, "(TO BE FILLED BY THE STUDENT)", "Helvetica", 5.2, black)
-        self.urdu(None, 648, 168, 8, 150, True, text=U["student"])
+        self.urdu("mcq_student")
         for cx0, start in ((127, 1), (355, 13)):
             self.rect(cx0, 202, cx0 + 78, 228, 0.8, m, m)
             for i, ch in enumerate("ABCD"):
@@ -357,17 +314,16 @@ class Sheet:
         for i in range(4):
             self.rect(568 + 20 * i, 224, 588 + 20 * i, 250, 0.8, m)
             for d in range(10): self.bubble(578 + 20 * i, 262 + d * 18.7, d, 6.8)
-        self.urdu(None, 648, 452, 6, 95, True, text=U["note"])
-        self.urdu(None, 646, 470, 6, 100, False, text=U["mcqnote"])
+        self.urdu("mcq_note")
         code = initials(self.name)
         sz = min(26, 60 / pdfmetrics.stringWidth(code, "Helvetica-Bold", 1))
         self.txt(713, 234, code, "Helvetica-Bold", sz, self.acc)
         self.txt(100, 631, "Marks Obtained in MCQs", "Helvetica-Bold", 7.4, black); self.line(252, 631, 330, 631, 0.8)
         self.txt(340, 631, "(To be filled by the examiner only)", "Helvetica", 7.4, black)
-        self.urdu(None, 648, 614, 7, 120, True, text=U["examiner"])
+        self.urdu("mcq_examiner")
         self.line(75, 640, 675, 640, 0.9, m)
         self.txt(86, 676, "AWARD SHEET", "Helvetica-Bold", 12.5, black); self.txt(235, 674, "(FOR OFFICIAL USE IN MARKING CENTRE)", "Helvetica", 5.2, black)
-        self.urdu(None, 600, 655, 7, 140, True, text=U["official"])
+        self.urdu("mcq_official")
         heads = ["MCQs"] + ["Q %d" % i for i in range(2, 11)]
         for i, hd in enumerate(heads):
             x0 = 84 + i * 51.5; x1 = x0 + 46
