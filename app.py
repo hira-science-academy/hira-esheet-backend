@@ -12,6 +12,7 @@ MAX_PIXELS = 25_000_000
 ALLOWED_FORMATS = {"PNG", "JPEG", "WEBP"}
 RATE_LIMIT_MAKE = int(os.environ.get("ESHEET_MAKES_PER_HOUR", "6"))
 RATE_LIMIT_ANY = int(os.environ.get("ESHEET_REQUESTS_PER_MIN", "40"))
+RATE_LIMIT_PREVIEW = int(os.environ.get("ESHEET_PREVIEWS_PER_MIN", "150"))   # previews + background page loading
 _gen_slots = threading.BoundedSemaphore(int(os.environ.get("ESHEET_MAX_CONCURRENT", "3")))
 _hits = defaultdict(deque)
 _lock = threading.Lock()
@@ -187,7 +188,7 @@ _PREVIEW_MAX = 64
 @app.post("/api/esheet/preview")
 def api_preview():
     """Real render (same code as the PDF) of ONE page as PNG. Only that page is drawn, and results are cached."""
-    if limited("any", RATE_LIMIT_ANY, 60):
+    if limited("preview", RATE_LIMIT_PREVIEW, 60):
         return err("Too many requests. Please wait a minute.", 429)
     try:
         name, address, phones, theme = parse_fields(request.form)
